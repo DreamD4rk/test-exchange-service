@@ -15,7 +15,6 @@ Microservicio en Java para consumir un servicio externo de tipo de cambio y expo
 | Spring Cloud OpenFeign | 2025.1.1 |
 | H2 (base de datos en memoria) | Runtime |
 | Spring Data JPA | Incluido |
-| Lombok | Incluido |
 | Maven | Wrapper incluido |
 
 ---
@@ -43,14 +42,14 @@ Datasource, JPA y consola H2 listos en `application.yaml`:
 | Usuario | `sa` |
 | Password | `password` |
 | Consola | `http://localhost:8080/h2-console` |
-| DDL | `update` (auto-creación de tablas) |
+| DDL | `create-drop` (los datos se pierden al detener la aplicación) |
 
 ### Estructura de paquetes sugerida
 
 ```
 pe.test.exchange
 ├── domain
-│   ├── model           ← Entidades JPA
+│   ├── model           ← Entidades y objetos de valor
 │   ├── repository      ← Interfaces de repositorio
 │   ├── service         ← Contratos de dominio
 │   └── exception       ← Excepciones de dominio
@@ -99,7 +98,7 @@ Usar `ExchangeRateApiClient` para obtener el tipo de cambio real desde:
 https://v6.exchangerate-api.com/v6/{apiKey}/latest/{baseCurrency}
 ```
 
-La API key ya está configurada en `application.yaml` bajo `exchange-rate.api.key`.
+La API key se configura mediante la variable de entorno `EXCHANGE_RATE_API_KEY`, referenciada en `application.yaml` bajo `exchange-rate.api.key`.
 
 ### 3. Persistencia
 
@@ -123,8 +122,24 @@ Almacenar cada conversión en H2 con los siguientes datos:
 
 ## Cómo ejecutar
 
+Se requiere Java 17 o superior y `JAVA_HOME` configurado.
+
+En Windows (PowerShell):
+
+```powershell
+$env:EXCHANGE_RATE_API_KEY = 'TU_API_KEY'
+.\mvnw.cmd spring-boot:run
+```
+
+En Linux o macOS:
+
 ```bash
+export EXCHANGE_RATE_API_KEY='TU_API_KEY'
 ./mvnw spring-boot:run
 ```
 
+En IntelliJ, configura `EXCHANGE_RATE_API_KEY` en **Run → Edit Configurations → Environment variables** y ejecuta `ExchangeServiceApplication`.
+
 La aplicación levanta en `http://localhost:8080`.
+
+Para acceder a la consola H2, configura también `H2_CONSOLE_ENABLED=true` antes de iniciar la aplicación. En PowerShell: `$env:H2_CONSOLE_ENABLED = 'true'`.
