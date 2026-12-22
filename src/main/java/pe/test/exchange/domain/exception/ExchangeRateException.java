@@ -2,7 +2,7 @@ package pe.test.exchange.domain.exception;
 
 public class ExchangeRateException extends RuntimeException {
 
-    public enum Reason { UNAVAILABLE, TIMEOUT, INVALID_RESPONSE }
+    public enum Reason { UNAVAILABLE, TRANSIENT_FAILURE, TIMEOUT, INVALID_RESPONSE, CIRCUIT_OPEN }
 
     private final Reason reason;
 
@@ -13,5 +13,9 @@ public class ExchangeRateException extends RuntimeException {
 
     public Reason getReason() {
         return reason;
+    }
+
+    public boolean isRetryable() {
+        return reason == Reason.TRANSIENT_FAILURE || reason == Reason.TIMEOUT;
     }
 }

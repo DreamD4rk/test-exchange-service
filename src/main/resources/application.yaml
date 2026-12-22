@@ -29,9 +29,21 @@ exchange-rate:
   api:
     base-url: ${EXCHANGE_RATE_BASE_URL:https://v6.exchangerate-api.com/v6}
     key: ${EXCHANGE_RATE_API_KEY}
+  resilience:
+    max-attempts: 3
+    wait-duration: 200ms
+    sliding-window-size: 10
+    minimum-number-of-calls: 5
+    failure-rate-threshold: 50
+    open-state-duration: 30s
+    half-open-calls: 2
 
 
 server:
   error:
     include-message: never
     include-stacktrace: never
+
+springdoc:
+  paths-to-match: /api/**
+  override-with-generic-response: false

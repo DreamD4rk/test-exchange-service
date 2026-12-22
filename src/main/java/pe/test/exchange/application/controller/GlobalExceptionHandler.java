@@ -71,7 +71,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return switch (exception.getReason()) {
             case TIMEOUT -> response(HttpStatus.GATEWAY_TIMEOUT, "PROVEEDOR_TIMEOUT",
                     "El proveedor de tipos de cambio tardó demasiado en responder", Map.of());
-            case UNAVAILABLE -> response(HttpStatus.SERVICE_UNAVAILABLE, "PROVEEDOR_NO_DISPONIBLE",
+            case CIRCUIT_OPEN -> response(HttpStatus.SERVICE_UNAVAILABLE, "CIRCUITO_ABIERTO",
+                    "El proveedor está temporalmente suspendido por fallos reiterados", Map.of());
+            case UNAVAILABLE, TRANSIENT_FAILURE -> response(HttpStatus.SERVICE_UNAVAILABLE, "PROVEEDOR_NO_DISPONIBLE",
                     "El proveedor de tipos de cambio no está disponible", Map.of());
             case INVALID_RESPONSE -> response(HttpStatus.BAD_GATEWAY, "RESPUESTA_PROVEEDOR_INVALIDA",
                     "El proveedor devolvió una respuesta inválida", Map.of());

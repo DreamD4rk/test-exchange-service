@@ -143,3 +143,16 @@ En IntelliJ, configura `EXCHANGE_RATE_API_KEY` en **Run → Edit Configurations 
 La aplicación levanta en `http://localhost:8080`.
 
 Para acceder a la consola H2, configura también `H2_CONSOLE_ENABLED=true` antes de iniciar la aplicación. En PowerShell: `$env:H2_CONSOLE_ENABLED = 'true'`.
+
+## Swagger y pruebas
+
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`. Abre `POST /api/conversion`, pulsa **Try it out** y luego **Execute**.
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`.
+- Pruebas y empaquetado: `.\mvnw.cmd clean verify` en Windows o `./mvnw clean verify` en Linux/macOS. Las pruebas usan un proveedor local y no requieren una API key real.
+- [Resultado de la ejecución completa](docs/resultado-pruebas.md).
+
+## Resiliencia
+
+La consulta externa usa Resilience4j: hasta 3 intentos totales para conexión, timeout y HTTP 408/500/502/503/504, con espera exponencial de 200 y 400 ms. No se reintentan monedas no soportadas, credenciales rechazadas, cuota agotada ni respuestas inválidas. Los reintentos propios de Feign permanecen desactivados.
+
+El Circuit Breaker usa una ventana de 10 consultas lógicas, un mínimo de 5 y un umbral de fallos del 50 %. Se abre durante 30 segundos y después permite 2 consultas de recuperación. Mientras está abierto devuelve HTTP 503 sin llamar al proveedor. El guardado no se reintenta. La configuración está en `exchange-rate.resilience` dentro de `application.yaml`.

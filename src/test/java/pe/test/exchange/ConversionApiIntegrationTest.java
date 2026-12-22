@@ -1,6 +1,9 @@
 package pe.test.exchange;
 
 import com.sun.net.httpserver.HttpServer;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +53,7 @@ class ConversionApiIntegrationTest {
     private static final AtomicReference<StubResponse> RESPONSE = new AtomicReference<>();
     private static final AtomicReference<String> LAST_PATH = new AtomicReference<>();
     private static final AtomicInteger CALLS = new AtomicInteger();
+    private static final Queue<StubResponse> SEQUENCE = new ConcurrentLinkedQueue<>();
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(4);
     private static final HttpServer PROVIDER = startProvider();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
@@ -57,6 +61,7 @@ class ConversionApiIntegrationTest {
     @LocalServerPort private int port;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private JsonMapper mapper;
+    @Autowired private CircuitBreaker circuit;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -66,11 +71,15 @@ class ConversionApiIntegrationTest {
         registry.add("spring.cloud.openfeign.client.config.exchangeRateApi.readTimeout", () -> 500);
         registry.add("spring.datasource.url", () -> "jdbc:h2:mem:conversion-integration");
         registry.add("spring.h2.console.enabled", () -> false);
+        registry.add("exchange-rate.resilience.wait-duration", () -> "1ms");
+        registry.add("exchange-rate.resilience.half-open-calls", () -> 1);
     }
 
     @BeforeEach
     void reset() {
         jdbc.update("DELETE FROM conversiones");
+        circuit.reset();
+        SEQUENCE.clear();
         RESPONSE.set(new StubResponse(200, SUCCESS, 0));
         LAST_PATH.set(null);
         CALLS.set(0);
@@ -91,8 +100,8 @@ class ConversionApiIntegrationTest {
         assertThat(json.get("monto").decimalValue()).isEqualByComparingTo("100");
         assertThat(json.get("montoConvertido").decimalValue()).isEqualByComparingTo("370.00");
         assertThat(json.get("tipoCambio").decimalValue()).isEqualByComparingTo("3.70");
-        assertThat(json.get("monedaOrigen").asText()).isEqualTo("USD");
-        assertThat(json.get("monedaDestino").asText()).isEqualTo("PEN");
+        assertThat(json.get("monedaOrigen").asString()).isEqualTo("USD");
+        assertThat(json.get("monedaDestino").asString()).isEqualTo("PEN");
         assertThat(LAST_PATH.get()).isEqualTo("/v6/test-key/latest/USD");
         assertThat(CALLS.get()).isEqualTo(1);
 
@@ -115,7 +124,7 @@ class ConversionApiIntegrationTest {
                 """);
         assertThat(response.statusCode()).isEqualTo(200);
         var json = mapper.readTree(response.body());
-        assertThat(json.get("monedaOrigen").asText()).isEqualTo("USD");
+        assertThat(json.get("monedaOrigen").asString()).isEqualTo("USD");
         assertThat(json.get("tipoCambio").decimalValue()).isEqualByComparingTo("1");
         assertThat(json.get("montoConvertido").decimalValue()).isEqualByComparingTo("10.13");
         assertThat(count()).isEqualTo(1);
@@ -176,10 +185,10 @@ class ConversionApiIntegrationTest {
     }
 
     @Test
-    void devuelveTimeoutSinReintentarNiGuardar() throws Exception {
+    void devuelveTimeoutTrasAgotarIntentosSinGuardar() throws Exception {
         RESPONSE.set(new StubResponse(200, SUCCESS, 1500));
         assertThat(post(REQUEST).statusCode()).isEqualTo(504);
-        assertThat(CALLS.get()).isEqualTo(1);
+        assertThat(CALLS.get()).isEqualTo(3);
         assertThat(count()).isZero();
     }
 
@@ -211,12 +220,115 @@ class ConversionApiIntegrationTest {
         try {
             var response = post(REQUEST);
             assertThat(response.statusCode()).isEqualTo(503);
-            assertThat(mapper.readTree(response.body()).get("codigo").asText())
+            assertThat(mapper.readTree(response.body()).get("codigo").asString())
                     .isEqualTo("PERSISTENCIA_NO_DISPONIBLE");
             assertThat(count()).isZero();
         } finally {
             jdbc.execute("ALTER TABLE conversiones DROP CONSTRAINT test_failure");
         }
+    }
+
+
+    @Test
+    void reintentaUnFalloTransitorioYGuardaUnaSolaOperacion() throws Exception {
+        SEQUENCE.add(new StubResponse(503, "{}", 0));
+        assertThat(post(REQUEST).statusCode()).isEqualTo(200);
+        assertThat(CALLS.get()).isEqualTo(2);
+        assertThat(count()).isEqualTo(1);
+    }
+
+    @Test
+    void agotaLosIntentosTransitoriosSinPersistir() throws Exception {
+        RESPONSE.set(new StubResponse(503, "{}", 0));
+        assertThat(post(REQUEST).statusCode()).isEqualTo(503);
+        assertThat(CALLS.get()).isEqualTo(3);
+        assertThat(count()).isZero();
+    }
+
+    @Test
+    void noReintentaUnaCuotaAgotadaEnRespuestaExitosaHttp() throws Exception {
+        RESPONSE.set(new StubResponse(200, "{\"result\":\"error\",\"error-type\":\"quota-reached\"}", 0));
+        assertThat(post(REQUEST).statusCode()).isEqualTo(503);
+        assertThat(CALLS.get()).isEqualTo(1);
+        assertThat(count()).isZero();
+    }
+
+    @Test
+    void noReintentaUnaCredencialRechazada() throws Exception {
+        RESPONSE.set(new StubResponse(401, "{\"result\":\"error\",\"error-type\":\"invalid-key\"}", 0));
+        assertThat(post(REQUEST).statusCode()).isEqualTo(503);
+        assertThat(CALLS.get()).isEqualTo(1);
+        assertThat(count()).isZero();
+    }
+
+    @Test
+    void circuitoAbiertoDevuelveErrorControladoSinLlamadaHttp() throws Exception {
+        circuit.transitionToOpenState();
+        var response = post(REQUEST);
+        assertThat(response.statusCode()).isEqualTo(503);
+        assertThat(mapper.readTree(response.body()).get("codigo").asString()).isEqualTo("CIRCUITO_ABIERTO");
+        assertThat(CALLS.get()).isZero();
+        assertThat(count()).isZero();
+    }
+
+    @Test
+    void recuperaElServicioDesdeHalfOpenYPersiste() throws Exception {
+        circuit.transitionToOpenState();
+        circuit.transitionToHalfOpenState();
+        assertThat(post(REQUEST).statusCode()).isEqualTo(200);
+        assertThat(circuit.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
+        assertThat(count()).isEqualTo(1);
+    }
+
+    @Test
+    void monedaNoSoportadaNoAbreNiRegistraFallosDelCircuito() throws Exception {
+        assertThat(post(REQUEST.replace("PEN", "ZZZ")).statusCode()).isEqualTo(422);
+        assertThat(circuit.getMetrics().getNumberOfBufferedCalls()).isZero();
+        assertThat(CALLS.get()).isEqualTo(1);
+    }
+
+    @Test
+    void solicitudesRepetidasGeneranOperacionesIndependientes() throws Exception {
+        assertThat(post(REQUEST).statusCode()).isEqualTo(200);
+        assertThat(post(REQUEST).statusCode()).isEqualTo(200);
+        assertThat(count()).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT COUNT(DISTINCT id) FROM conversiones", Integer.class))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void conservaOchoDecimalesDeEntradaEnLaBase() throws Exception {
+        assertThat(post(REQUEST.replace("100", "0.12345678")).statusCode()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT monto FROM conversiones", BigDecimal.class))
+                .isEqualByComparingTo("0.12345678");
+    }
+
+    @Test
+    void openApiDescribeLaSolicitudYLosResultadosDelEndpoint() throws Exception {
+        var response = http.send(HttpRequest.newBuilder(
+                URI.create("http://127.0.0.1:" + port + "/v3/api-docs")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        var document = mapper.readTree(response.body());
+        var operation = document.get("paths").get("/api/conversion").get("post");
+        assertThat(operation.get("requestBody").get("required").asBoolean()).isTrue();
+        for (String status : new String[]{"200", "400", "422", "500", "502", "503", "504"}) {
+            assertThat(operation.get("responses").has(status)).as("Respuesta " + status).isTrue();
+        }
+        assertThat(document.get("components").get("schemas").get("ConversionRequest")
+                .get("properties").get("monedaOrigen").get("example").asString()).isEqualTo("USD");
+        assertThat(response.body()).doesNotContain("test-key");
+        assertThat(CALLS.get()).isZero();
+    }
+
+    @Test
+    void swaggerUiSeSirveSinConsultarAlProveedor() throws Exception {
+        var response = http.send(HttpRequest.newBuilder(
+                URI.create("http://127.0.0.1:" + port + "/swagger-ui/index.html")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("swagger-ui");
+        assertThat(CALLS.get()).isZero();
     }
 
     private int count() {
@@ -241,7 +353,8 @@ class ConversionApiIntegrationTest {
             server.createContext("/", exchange -> {
                 CALLS.incrementAndGet();
                 LAST_PATH.set(exchange.getRequestURI().getPath());
-                StubResponse response = RESPONSE.get();
+                StubResponse queued = SEQUENCE.poll();
+                StubResponse response = queued != null ? queued : RESPONSE.get();
                 try {
                     if (response.delayMillis() > 0) {
                         Thread.sleep(response.delayMillis());

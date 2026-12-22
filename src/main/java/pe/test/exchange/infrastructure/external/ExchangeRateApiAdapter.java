@@ -18,20 +18,27 @@ import java.net.http.HttpTimeoutException;
 public class ExchangeRateApiAdapter implements ExchangeRateProvider {
     private final ExchangeRateApiClient client;
     private final ExchangeRateProperties properties;
+    private final ExchangeRateResilience resilience;
 
-    public ExchangeRateApiAdapter(ExchangeRateApiClient client, ExchangeRateProperties properties) {
+    public ExchangeRateApiAdapter(ExchangeRateApiClient client, ExchangeRateProperties properties,
+                                  ExchangeRateResilience resilience) {
         this.client = client;
         this.properties = properties;
+        this.resilience = resilience;
     }
 
     @Override
     public BigDecimal obtenerTipoCambio(String monedaOrigen, String monedaDestino) {
+        return resilience.execute(() -> fetchRate(monedaOrigen, monedaDestino));
+    }
+
+    private BigDecimal fetchRate(String monedaOrigen, String monedaDestino) {
         ExchangeRateApiResponse response;
         try {
             response = client.getLatestRates(properties.key(), monedaOrigen);
         } catch (RetryableException exception) {
             throw new ExchangeRateException(isTimeout(exception)
-                    ? ExchangeRateException.Reason.TIMEOUT : ExchangeRateException.Reason.UNAVAILABLE);
+                    ? ExchangeRateException.Reason.TIMEOUT : ExchangeRateException.Reason.TRANSIENT_FAILURE);
         } catch (FeignException exception) {
             throw new ExchangeRateException(ExchangeRateException.Reason.INVALID_RESPONSE);
         }

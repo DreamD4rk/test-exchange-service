@@ -1,5 +1,8 @@
 package pe.test.exchange.infrastructure.external;
 
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.retry.Retry;
+import io.github.resilience4j.retry.RetryConfig;
 import feign.Request;
 import feign.RequestTemplate;
 import feign.RetryableException;
@@ -29,7 +32,10 @@ class ExchangeRateApiAdapterTest {
         when(client.getLatestRates("test-key", "USD")).thenThrow(new RetryableException(
                 -1, request.url(), Request.HttpMethod.GET, cause, (Long) null, request));
         var adapter = new ExchangeRateApiAdapter(client,
-                new ExchangeRateProperties("https://provider.example", "test-key"));
+                new ExchangeRateProperties("https://provider.example", "test-key"),
+                new ExchangeRateResilience(Retry.of("adapter-test",
+                        RetryConfig.custom().maxAttempts(1).build()),
+                        CircuitBreaker.ofDefaults("adapter-test")));
 
         ExchangeRateException exception = catchThrowableOfType(ExchangeRateException.class,
                 () -> adapter.obtenerTipoCambio("USD", "PEN"));
@@ -39,7 +45,7 @@ class ExchangeRateApiAdapterTest {
 
     static Stream<Arguments> networkFailures() {
         return Stream.of(
-                Arguments.of(new ConnectException(), ExchangeRateException.Reason.UNAVAILABLE),
+                Arguments.of(new ConnectException(), ExchangeRateException.Reason.TRANSIENT_FAILURE),
                 Arguments.of(new SocketTimeoutException(), ExchangeRateException.Reason.TIMEOUT),
                 Arguments.of(new HttpTimeoutException("timeout"), ExchangeRateException.Reason.TIMEOUT));
     }
