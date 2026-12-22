@@ -202,6 +202,19 @@ class ConversionApiIntegrationTest {
                 .setScale(2, java.math.RoundingMode.HALF_UP);
         assertThat(jdbc.queryForObject("SELECT monto_convertido FROM conversiones", BigDecimal.class))
                 .isEqualByComparingTo(expected);
+        assertThat(jdbc.queryForObject("SELECT monto FROM conversiones", BigDecimal.class))
+                .isEqualByComparingTo("999999999999999999.99999999");
+        assertThat(jdbc.queryForObject("SELECT tipo_cambio FROM conversiones", BigDecimal.class))
+                .isEqualByComparingTo("999999999999999999.999999999999999999");
+
+        var column = jdbc.queryForMap("""
+                SELECT numeric_precision, numeric_scale
+                FROM information_schema.columns
+                WHERE table_schema = 'PUBLIC' AND table_name = 'CONVERSIONES'
+                  AND column_name = 'MONTO_CONVERTIDO'
+                """);
+        assertThat(((Number) column.get("NUMERIC_PRECISION")).intValue()).isEqualTo(38);
+        assertThat(((Number) column.get("NUMERIC_SCALE")).intValue()).isEqualTo(2);
     }
 
     @Test

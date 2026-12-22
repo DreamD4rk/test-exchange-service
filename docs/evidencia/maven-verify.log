@@ -1,0 +1,122 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< pe.test:exchange >--------------------------
+[INFO] Building test-exchange-service 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ exchange ---
+[INFO] Deleting D:\IBK\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ exchange ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ exchange ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 30 source files with javac [debug parameters release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ exchange ---
+[INFO] skip non existing resourceDirectory D:\IBK\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ exchange ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.5:test (default-test) @ exchange ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running pe.test.exchange.application.service.ConversionApplicationServiceTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.828 s -- in pe.test.exchange.application.service.ConversionApplicationServiceTest
+[INFO] Running pe.test.exchange.ConversionApiIntegrationTest
+14:50:28.089 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration pe.test.exchange.ExchangeServiceApplication for test class pe.test.exchange.ConversionApiIntegrationTest
+14:50:28.324 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration pe.test.exchange.ExchangeServiceApplication for test class pe.test.exchange.ConversionApiIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.6)
+
+2026-12-22T14:50:30.128-05:00  INFO 14476 --- [test-exchange-service] [           main] p.t.e.ConversionApiIntegrationTest       : Starting ConversionApiIntegrationTest using Java 17.0.14 with PID 14476 (started by andyr in D:\IBK)
+2026-12-22T14:50:30.130-05:00  INFO 14476 --- [test-exchange-service] [           main] p.t.e.ConversionApiIntegrationTest       : No active profile set, falling back to 1 default profile: "default"
+2026-12-22T14:50:31.779-05:00  INFO 14476 --- [test-exchange-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-22T14:50:31.867-05:00  INFO 14476 --- [test-exchange-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 65 ms. Found 1 JPA repository interface.
+2026-12-22T14:50:32.235-05:00  INFO 14476 --- [test-exchange-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=51c8decc-ec40-34fc-962d-f73b19cc8ea2
+2026-12-22T14:50:32.851-05:00  INFO 14476 --- [test-exchange-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-22T14:50:32.874-05:00  INFO 14476 --- [test-exchange-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-22T14:50:32.875-05:00  INFO 14476 --- [test-exchange-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.21]
+2026-12-22T14:50:32.985-05:00  INFO 14476 --- [test-exchange-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2799 ms
+2026-12-22T14:50:33.333-05:00  INFO 14476 --- [test-exchange-service] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-22T14:50:33.555-05:00  INFO 14476 --- [test-exchange-service] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.12.Final
+2026-12-22T14:50:34.221-05:00  INFO 14476 --- [test-exchange-service] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-22T14:50:34.272-05:00  INFO 14476 --- [test-exchange-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-22T14:50:34.511-05:00  INFO 14476 --- [test-exchange-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:conversion-integration user=SA
+2026-12-22T14:50:34.513-05:00  INFO 14476 --- [test-exchange-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-22T14:50:34.587-05:00  INFO 14476 --- [test-exchange-service] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:conversion-integration]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: CONVERSION-INTEGRATION/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-22T14:50:35.409-05:00  INFO 14476 --- [test-exchange-service] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-22T14:50:35.446-05:00  INFO 14476 --- [test-exchange-service] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-22T14:50:36.162-05:00  INFO 14476 --- [test-exchange-service] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-22T14:50:37.634-05:00  INFO 14476 --- [test-exchange-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 53193 (http) with context path '/'
+2026-12-22T14:50:37.817-05:00  INFO 14476 --- [test-exchange-service] [           main] p.t.e.ConversionApiIntegrationTest       : Started ConversionApiIntegrationTest in 8.731 seconds (process running for 13.628)
+2026-12-22T14:50:37.822-05:00  WARN 14476 --- [test-exchange-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-22T14:50:37.823-05:00  WARN 14476 --- [test-exchange-service] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-12-22T14:50:38.077-05:00  INFO 14476 --- [test-exchange-service] [o-auto-1-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-22T14:50:38.078-05:00  INFO 14476 --- [test-exchange-service] [o-auto-1-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-22T14:50:38.104-05:00  INFO 14476 --- [test-exchange-service] [o-auto-1-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 25 ms
+2026-12-22T14:50:40.050-05:00  INFO 14476 --- [test-exchange-service] [o-auto-1-exec-3] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 656 ms
+2026-12-22T14:50:40.949-05:00  WARN 14476 --- [test-exchange-service] [o-auto-1-exec-7] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 23513, SQLState: 23513
+2026-12-22T14:50:40.951-05:00  WARN 14476 --- [test-exchange-service] [o-auto-1-exec-7] org.hibernate.orm.jdbc.error             : Violaci�n de Check constraint: "TEST_FAILURE: "
+Check constraint violation: "TEST_FAILURE: "; SQL statement:
+insert into conversiones (fecha_operacion,moneda_destino,moneda_origen,monto,monto_convertido,tipo_cambio,id) values (?,?,?,?,?,?,?) [23513-240]
+2026-12-22T14:50:40.972-05:00 ERROR 14476 --- [test-exchange-service] [o-auto-1-exec-7] p.t.e.a.c.GlobalExceptionHandler         : No se pudo persistir la conversi�n: DataIntegrityViolationException
+2026-12-22T14:50:41.505-05:00  WARN 14476 --- [test-exchange-service] [o-auto-1-exec-5] o.s.web.servlet.PageNotFound             : Request method 'GET' is not supported
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.25 s -- in pe.test.exchange.ConversionApiIntegrationTest
+[INFO] Running pe.test.exchange.domain.model.ConversionTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.096 s -- in pe.test.exchange.domain.model.ConversionTest
+[INFO] Running pe.test.exchange.domain.model.CurrencyCodeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in pe.test.exchange.domain.model.CurrencyCodeTest
+[INFO] Running pe.test.exchange.domain.model.ExchangeRateTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in pe.test.exchange.domain.model.ExchangeRateTest
+[INFO] Running pe.test.exchange.infrastructure.external.ExchangeRateApiAdapterTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in pe.test.exchange.infrastructure.external.ExchangeRateApiAdapterTest
+[INFO] Running pe.test.exchange.infrastructure.external.ExchangeRateFeignConfigurationTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in pe.test.exchange.infrastructure.external.ExchangeRateFeignConfigurationTest
+[INFO] Running pe.test.exchange.infrastructure.external.ExchangeRateResilienceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.279 s -- in pe.test.exchange.infrastructure.external.ExchangeRateResilienceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 113, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ exchange ---
+[INFO] Building jar: D:\IBK\target\exchange-0.0.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.0.6:repackage (repackage) @ exchange ---
+[INFO] Replacing main artifact D:\IBK\target\exchange-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to D:\IBK\target\exchange-0.0.1-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  47.871 s
+[INFO] Finished at: 2026-12-22T14:50:49-05:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: pe.test.exchange.ConversionApiIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 48, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.25 s -- in pe.test.exchange.ConversionApiIntegrationTest

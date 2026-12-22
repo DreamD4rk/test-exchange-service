@@ -27,7 +27,7 @@ public class ConversionJpaEntity {
     @Column(name = "tipo_cambio", nullable = false, precision = 36, scale = 18)
     private BigDecimal tipoCambio;
 
-    @Column(name = "monto_convertido", nullable = false, precision = 60, scale = 2)
+    @Column(name = "monto_convertido", nullable = false, precision = 38, scale = 2)
     private BigDecimal montoConvertido;
 
     @Column(name = "fecha_operacion", nullable = false)

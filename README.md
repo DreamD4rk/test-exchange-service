@@ -110,6 +110,8 @@ Almacenar cada conversión en H2 con los siguientes datos:
 - Monto convertido
 - Fecha de la operación
 
+El monto convertido se almacena con precisión 38 y escala 2, dentro del máximo de precisión de SQL Server. El cálculo se realiza en Java con BigDecimal; la base del reto sigue siendo H2.
+
 ---
 
 ## Consideraciones de Diseño
@@ -149,7 +151,7 @@ Para acceder a la consola H2, configura también `H2_CONSOLE_ENABLED=true` antes
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`. Abre `POST /api/conversion`, pulsa **Try it out** y luego **Execute**.
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`.
 - Pruebas y empaquetado: `.\mvnw.cmd clean verify` en Windows o `./mvnw clean verify` en Linux/macOS. Las pruebas usan un proveedor local y no requieren una API key real.
-- [Resultado de la ejecución completa](docs/resultado-pruebas.md).
+- [Resultado de la ejecución completa](docs/resultado-pruebas.md), con el registro de Maven y los resúmenes originales de Surefire en [docs/evidencia](docs/evidencia/).
 
 ## Resiliencia
 
